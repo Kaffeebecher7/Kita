@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kita-Stimmungsabfrage</title>
+<style>
+  :root {
+    --jj-green: #78a22f;
+    --jj-dark: #34413a;
+    --jj-muted: #68736c;
+    --bg: #f5f7f3;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body { width:100%; height:100%; margin:0; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: transparent;
+    color: var(--jj-dark);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: clamp(10px, 2vw, 28px);
+  }
+  .widget {
+    width:100%;
+    height:100%;
+    min-height:250px;
+    background:var(--bg);
+    border:1px solid rgba(52,65,58,.12);
+    border-radius:24px;
+    padding:clamp(16px, 3vw, 34px);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    gap:clamp(10px, 1.8vh, 20px);
+  }
+  .eyebrow {
+    color:var(--jj-green);
+    font-size:clamp(12px, 1.3vw, 18px);
+    font-weight:700;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+  }
+  h1 {
+    margin:0;
+    font-size:clamp(24px, 3.2vw, 48px);
+    line-height:1.12;
+    color:var(--jj-dark);
+  }
+  .choices {
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:clamp(8px, 1.5vw, 20px);
+    width:100%;
+    max-width:900px;
+    margin-top:clamp(4px, 1vh, 12px);
+  }
+  button {
+    appearance:none;
+    border:2px solid rgba(52,65,58,.12);
+    border-radius:20px;
+    background:var(--card);
+    color:var(--jj-dark);
+    min-height:clamp(112px, 22vh, 210px);
+    padding:clamp(8px, 1.5vw, 18px) 6px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:clamp(4px, 1vh, 12px);
+    cursor:pointer;
+    touch-action:manipulation;
+    transition:transform .12s ease, border-color .12s ease, background .12s ease;
+  }
+  button:active { transform:scale(.97); }
+  button:focus-visible { outline:4px solid var(--jj-green); outline-offset:3px; }
+  .emoji { font-size:clamp(48px, 8vw, 100px); line-height:1; }
+  .label { font-size:clamp(15px, 1.8vw, 24px); font-weight:700; }
+  .thanks {
+    display:none;
+    font-size:clamp(20px, 2.5vw, 34px);
+    font-weight:700;
+    color:var(--jj-green);
+    min-height:1.3em;
+  }
+  .widget.done .choices { display:none; }
+  .widget.done .thanks { display:block; }
+  .footer { color:var(--jj-muted); font-size:clamp(10px, 1vw, 14px); }
+  @media (max-height:420px) {
+    .widget { gap:8px; padding:10px; }
+    button { min-height:100px; }
+    .emoji { font-size:52px; }
+  }
+</style>
+</head>
+<body>
+  <main class="widget" id="widget" aria-live="polite">
+    <div class="eyebrow">Kita Kleyerstraße</div>
+    <h1>Wie war dein Kita-Tag heute?</h1>
+    <div class="choices" id="choices">
+      <button type="button" data-mood="gluecklich" aria-label="Glücklich">
+        <span class="emoji" aria-hidden="true">😊</span>
+      </button>
+      <button type="button" data-mood="mittel" aria-label="Mittel">
+        <span class="emoji" aria-hidden="true">😐</span>
+      </button>
+      <button type="button" data-mood="ungluecklich" aria-label="Unglücklich">
+        <span class="emoji" aria-hidden="true">☹️</span>
+      </button>
+    </div>
+    <div class="thanks" id="thanks">Danke für deine Rückmeldung! 💚</div>
+    <div class="footer">Tippe auf einen Smiley.</div>
+  </main>
+<script>
+(() => {
+  const widget = document.getElementById('widget');
+  const buttons = document.querySelectorAll('button[data-mood]');
+  const STORAGE_KEY = 'kita-kleyerstrasse-mood-votes';
+
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      const mood = button.dataset.mood;
+      try {
+        const votes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"gluecklich":0,"mittel":0,"ungluecklich":0}');
+        votes[mood] = (Number(votes[mood]) || 0) + 1;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(votes));
+      } catch (e) {
+        // The thank-you interaction still works if local storage is unavailable.
+      }
+      widget.classList.add('done');
+      window.setTimeout(() => widget.classList.remove('done'), 2200);
+    });
+  });
+})();
+</script>
+</body>
+</html>
