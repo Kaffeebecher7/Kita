@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kita-Stimmungsabfrage</title>
+<title>Kita-Abstimmung – Nikolaus-Frühstück</title>
 <style>
   :root {
     --jj-green: #78a22f;
@@ -56,30 +56,41 @@
     grid-template-columns:repeat(3, minmax(0, 1fr));
     gap:clamp(8px, 1.5vw, 20px);
     width:100%;
-    max-width:900px;
+    max-width:1000px;
     margin-top:clamp(4px, 1vh, 12px);
   }
   button {
     appearance:none;
-    border:2px solid rgba(52,65,58,.12);
+    border:2px solid rgba(52,65,58,.14);
     border-radius:20px;
     background:var(--card);
     color:var(--jj-dark);
-    min-height:clamp(112px, 22vh, 210px);
-    padding:clamp(8px, 1.5vw, 18px) 6px;
+    min-height:clamp(150px, 29vh, 260px);
+    padding:clamp(8px, 1.5vw, 18px);
     display:flex;
     flex-direction:column;
     align-items:center;
     justify-content:center;
-    gap:clamp(4px, 1vh, 12px);
+    gap:clamp(5px, 1vh, 12px);
     cursor:pointer;
     touch-action:manipulation;
     transition:transform .12s ease, border-color .12s ease, background .12s ease;
   }
   button:active { transform:scale(.97); }
   button:focus-visible { outline:4px solid var(--jj-green); outline-offset:3px; }
-  .emoji { font-size:clamp(48px, 8vw, 100px); line-height:1; }
-  .label { font-size:clamp(15px, 1.8vw, 24px); font-weight:700; }
+  button img {
+    display:block;
+    width:100%;
+    max-width:clamp(100px, 16vw, 205px);
+    height:clamp(85px, 17vh, 165px);
+    object-fit:contain;
+    border-radius:12px;
+  }
+  .label {
+    font-size:clamp(15px, 1.8vw, 24px);
+    font-weight:700;
+    line-height:1.15;
+  }
   .thanks {
     display:none;
     font-size:clamp(20px, 2.5vw, 34px);
@@ -92,44 +103,54 @@
   .footer { color:var(--jj-muted); font-size:clamp(10px, 1vw, 14px); }
   @media (max-height:420px) {
     .widget { gap:8px; padding:10px; }
-    button { min-height:100px; }
-    .emoji { font-size:52px; }
+    button { min-height:110px; }
+    button img { height:75px; }
+    .label { font-size:16px; }
+  }
+  @media (max-width:560px) {
+    .choices { gap:6px; }
+    button { padding:6px 3px; border-radius:14px; }
+    .label { font-size:clamp(12px, 3vw, 17px); }
   }
 </style>
 </head>
 <body>
   <main class="widget" id="widget" aria-live="polite">
     <div class="eyebrow">Kita Kleyerstraße</div>
-    <h1>Wie war dein Kita-Tag heute?</h1>
+    <h1>Was war das Beste am Nikolaus-Frühstück?</h1>
     <div class="choices" id="choices">
-      <button type="button" data-mood="gluecklich" aria-label="Glücklich">
-        <span class="emoji" aria-hidden="true">😊</span>
+      <button type="button" data-choice="nutella" aria-label="Nutella">
+        <img src="images/nutella.png" alt="Illustration von Nutella mit Brot">
+        <span class="label">Nutella</span>
       </button>
-      <button type="button" data-mood="mittel" aria-label="Mittel">
-        <span class="emoji" aria-hidden="true">😐</span>
+      <button type="button" data-choice="marmelade" aria-label="Marmelade">
+        <img src="images/marmelade.png" alt="Illustration von Erdbeermarmelade">
+        <span class="label">Marmelade</span>
       </button>
-      <button type="button" data-mood="ungluecklich" aria-label="Unglücklich">
-        <span class="emoji" aria-hidden="true">☹️</span>
+      <button type="button" data-choice="eierweckgebaeck" aria-label="Eierweckgebäck">
+        <img src="images/eierweckgebaeck.png" alt="Illustration von goldbraunem Eierweckgebäck">
+        <span class="label">Eierweckgebäck</span>
       </button>
     </div>
-    <div class="thanks" id="thanks">Danke für deine Rückmeldung! 💚</div>
-    <div class="footer">Tippe auf einen Smiley.</div>
+    <div class="thanks" id="thanks">Danke für deine Stimme! 💚</div>
+    <div class="footer">Tippe auf dein Lieblingsessen.</div>
   </main>
 <script>
 (() => {
   const widget = document.getElementById('widget');
-  const buttons = document.querySelectorAll('button[data-mood]');
-  const STORAGE_KEY = 'kita-kleyerstrasse-mood-votes';
+  const buttons = document.querySelectorAll('button[data-choice]');
+  const STORAGE_KEY = 'kita-kleyerstrasse-nikolaus-fruehstueck-votes';
 
   buttons.forEach(button => {
     button.addEventListener('click', () => {
-      const mood = button.dataset.mood;
+      const choice = button.dataset.choice;
       try {
-        const votes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"gluecklich":0,"mittel":0,"ungluecklich":0}');
-        votes[mood] = (Number(votes[mood]) || 0) + 1;
+        const votes = JSON.parse(localStorage.getItem(STORAGE_KEY) ||
+          '{"nutella":0,"marmelade":0,"eierweckgebaeck":0}');
+        votes[choice] = (Number(votes[choice]) || 0) + 1;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(votes));
       } catch (e) {
-        // The thank-you interaction still works if local storage is unavailable.
+        // Die Danke-Anzeige funktioniert auch ohne verfügbaren lokalen Speicher.
       }
       widget.classList.add('done');
       window.setTimeout(() => widget.classList.remove('done'), 2200);
